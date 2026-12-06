@@ -55,6 +55,30 @@ object TestFixtures {
                 emailAddress = "olivia.lee@se.uni-heidelberg.de",
                 firstName = "Olivia",
                 lastName = "Lee"
+            ),
+            User(
+                loginName = "zwei",
+                emailAddress = "aa",
+                firstName = "zwei",
+                lastName = "zwei"
+            ),
+            User(
+                loginName = "drei",
+                emailAddress = "aaa",
+                firstName = "drei",
+                lastName = "drei"
+            ),
+            User(
+                loginName = "viel",
+                emailAddress = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                firstName = "viel",
+                lastName = "viel"
+            ),
+            User(
+                loginName = "zuviel",
+                emailAddress = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                firstName = "zuviel",
+                lastName = "zuviel"
             )
         )
 
@@ -70,6 +94,10 @@ object TestFixtures {
      */
     fun regularUser(): User = getUserFixtures().first { it.role == Role.USER }
 
+    fun user2(): User = getUserFixtures().first { it.firstName == "zwei" }
+    fun user3(): User = getUserFixtures().first { it.firstName == "drei" }
+    fun user254(): User = getUserFixtures().first { it.firstName == "viel" }
+    fun user255(): User = getUserFixtures().first { it.firstName == "zuviel" }
     /**
      * Creates the user fixtures through [userInternalService] and returns the stored users. Each user gets a
      * consumption with a coffee count of zero.
