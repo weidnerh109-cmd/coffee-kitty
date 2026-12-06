@@ -201,6 +201,61 @@ class CoffeeConsumptionServiceTest {
     }
 
     @Test
+    fun `undoableUntil For a coffee added at 10,00,00, the undo status at 10,02,00 states that the user can undo the coffee until 10,05,00`() {
+        val earlierCoffeeAt = coffeeAddedAt.minusMinutes(5)
+        whenever(dataService.getByUserId(userId))
+            .thenReturn(consumption(3, earlierCoffeeAt, coffeeAddedAt))
+
+        val undoUntil = serviceAt(coffeeAddedAt.plusMinutes(2)).undoableUntil(userId)
+
+        assertThat(undoUntil).isEqualTo(coffeeAddedAt.plusMinutes(5))
+        verify(dataService, never()).upsert(any())
+    }
+
+    @Test
+    fun `undoableUntil returns the deadline at the exact end of the grace period`() {
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption(1, coffeeAddedAt))
+
+        val undoUntil = serviceAt(coffeeAddedAt.plusMinutes(5)).undoableUntil(userId)
+
+        assertThat(undoUntil).isEqualTo(coffeeAddedAt.plusMinutes(5))
+    }
+
+    @Test
+    fun `undoableUntil returns null one second after the grace period`() {
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption(1, coffeeAddedAt))
+
+        val undoUntil = serviceAt(coffeeAddedAt.plusMinutes(5).plusSeconds(1)).undoableUntil(userId)
+
+        assertThat(undoUntil).isNull()
+    }
+
+    @Test
+    fun `undoableUntil returns null for a zero count with a stored coffee time`() {
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption(0, coffeeAddedAt))
+
+        val undoUntil = serviceAt(coffeeAddedAt.plusMinutes(1)).undoableUntil(userId)
+
+        assertThat(undoUntil).isNull()
+    }
+
+    @Test
+    fun `undoableUntil returns null when the user has no stored coffee time`() {
+        whenever(dataService.getByUserId(userId)).thenReturn(consumption(2))
+
+        val undoUntil = serviceAt(coffeeAddedAt.plusMinutes(1)).undoableUntil(userId)
+
+        assertThat(undoUntil).isNull()
+    }
+
+    @Test
+    fun `undoableUntil throws NotFoundException for an unknown user`() {
+        whenever(dataService.getByUserId(userId)).thenThrow(NotFoundException(User::class.java, userId))
+
+        assertThrows<NotFoundException> { service.undoableUntil(userId) }
+    }
+
+    @Test
     fun `correctCount stores the corrected count and the correction`() {
         stubCorrection(consumption(3))
 
