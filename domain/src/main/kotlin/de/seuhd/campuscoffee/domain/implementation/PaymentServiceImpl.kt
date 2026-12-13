@@ -31,11 +31,8 @@ class PaymentServiceImpl(
         requireAdmin(actingUser, "raises the balance of the user")
         val user = userDataService.getById(userId)
 
-        if (amountCents < Payment.MIN_DEPOSIT_CENTS) {
-            throw ValidationException("Amount cannot be less than ${Payment.MIN_DEPOSIT_CENTS} cents")
-        }
-        if (amountCents > Payment.MAX_DEPOSIT_CENTS) {
-            throw ValidationException("Amount cannot be more than ${Payment.MAX_DEPOSIT_CENTS} cents")
+        if (amountCents !in Payment.MIN_DEPOSIT_CENTS..Payment.MAX_DEPOSIT_CENTS) {
+            throw ValidationException(Payment.DEPOSIT_AMOUNT_MESSAGE)
         }
 
         var payment =
